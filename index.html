@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyERAS Photo Formatter — Free 2.5×3.5 in (375×525, 150 DPI, ≤150 KB) JPEG Tool</title>
+<meta name="description" content="Free offline browser tool to crop, stamp exact 150 DPI JFIF headers, and compress residency headshots to AAMC MyERAS 2.5×3.5 in (375×525 px, ≤150 KB) RGB JPEG.">
+<link rel="canonical" href="https://xmasdong.github.io/myeras-photo-formatter/">
+<meta property="og:title" content="MyERAS Photo Formatter — Free 2.5×3.5 in (150 DPI, ≤150 KB) JPEG Tool">
+<meta property="og:description" content="Zero-upload HTML5 Canvas utility that crops to 375×525 px, stamps binary 150×150 DPI JFIF headers, and compresses residency portraits under 150 KB.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xmasdong.github.io/myeras-photo-formatter/">
+<link rel="stylesheet" href="./style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "MyERAS Photo Formatter",
+  "url": "https://xmasdong.github.io/myeras-photo-formatter/",
+  "applicationCategory": "PhotographyApplication",
+  "operatingSystem": "All",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Free client-side HTML5 Canvas tool to crop, stamp 150 DPI JFIF headers, and compress medical residency portraits to AAMC MyERAS 2.5x3.5 in (375x525 px, <=150 KB) JPEG rules.",
+  "creator": { "@type": "Organization", "name": "Lapelly", "url": "https://lapelly.com/" }
+}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand-title">MyERAS Photo Formatter <span class="pill">Open Source &middot; 100% Offline</span></div>
+    <nav class="topnav" aria-label="Links">
+      <a href="#specs">AAMC Specs</a>
+      <a href="#why-dpi">Why 150 DPI Fails</a>
+      <a href="https://github.com/xmasdong/myeras-photo-formatter" rel="noopener" target="_blank">GitHub Source</a>
+      <a href="https://lapelly.com/headshot-set/eras/" rel="noopener" target="_blank">Need an ERAS Headshot?</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Electronic Residency Application Service (MyERAS) Utility</p>
+    <h1>Format any portrait to exact AAMC MyERAS 2.5 &times; 3.5 in (150 DPI, &le;150 KB) specs.</h1>
+    <p class="lead">Standard editors (macOS Preview, Canva, and default browser exports) save JPEGs at 72 or 96 DPI or exceed the 150 KB portal limit. This zero-upload HTML5 Canvas utility frames your portrait to <strong>375 &times; 525 px</strong>, patches the binary <strong>JFIF APP0 header to 150 &times; 150 DPI</strong>, and compresses cleanly under <strong>150 KB</strong> locally on your device.</p>
+  </section>
+
+  <section class="workbench" aria-label="MyERAS JPEG Formatter">
+    <div class="panel controls-col">
+      <div class="drop-box" id="drop-box" tabindex="0" role="button" aria-label="Choose or drop portrait photo">
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+        <div class="drop-title" id="drop-title">Drop your portrait here, or click to select</div>
+        <div class="drop-sub">Accepts JPG, PNG, or WebP &middot; Processed entirely in browser memory (zero server upload)</div>
+      </div>
+
+      <div class="sliders" id="controls-panel" hidden>
+        <div class="field">
+          <div class="field-row"><label for="zoom-range">Zoom</label><span id="zoom-val">108%</span></div>
+          <input type="range" id="zoom-range" min="100" max="260" value="108">
+        </div>
+        <div class="field">
+          <div class="field-row"><label for="pany-range">Vertical framing</label><span id="pany-val">-12%</span></div>
+          <input type="range" id="pany-range" min="-100" max="100" value="-12">
+        </div>
+        <div class="field">
+          <div class="field-row"><label for="panx-range">Horizontal framing</label><span id="panx-val">0%</span></div>
+          <input type="range" id="panx-range" min="-100" max="100" value="0">
+        </div>
+        <div class="field-inline">
+          <label class="check-label"><input type="checkbox" id="guides-toggle" checked> Show crown &amp; chin head-zone guides</label>
+          <select id="ceiling-select" aria-label="Maximum file size target">
+            <option value="148">Target &le; 150 KB (AAMC limit)</option>
+            <option value="98">Target &le; 100 KB (Extra margin)</option>
+          </select>
+        </div>
+
+        <div class="audit-card" aria-live="polite">
+          <div class="audit-head">Live Binary Header Verification</div>
+          <ul class="audit-list" id="audit-list"></ul>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="download-btn">Download MyERAS JPEG (375&times;525 &middot; 150 DPI)</button>
+          <button type="button" class="btn-secondary" id="reset-btn">Reset framing</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel preview-col">
+      <div class="canvas-stage" id="canvas-stage" title="Drag on portrait to reposition">
+        <canvas id="eras-canvas" width="375" height="525"></canvas>
+        <div class="guide guide-top" id="guide-top" aria-hidden="true"><span>Crown guide</span></div>
+        <div class="guide guide-chin" id="guide-chin" aria-hidden="true"><span>Chin guide</span></div>
+        <div class="empty-overlay" id="empty-overlay">
+          <strong>2.5 &times; 3.5 in</strong>
+          <span>375 &times; 525 px @ 150 DPI</span>
+        </div>
+      </div>
+      <p class="stage-caption">Actual export ratio (2.5 &times; 3.5 in). Drag directly on the canvas or use the sliders to center your head and upper shoulders.</p>
+    </div>
+  </section>
+
+  <section class="info-grid" id="specs">
+    <div class="info-card">
+      <h2>Official AAMC MyERAS Photo Requirements</h2>
+      <table class="spec-table">
+        <tr><th>Dimensions</th><td><strong>2.5 &times; 3.5 inches</strong> (centred front-facing head &amp; shoulders)</td></tr>
+        <tr><th>Resolution</th><td><strong>150 DPI</strong> (exact <strong>375 &times; 525 pixels</strong>)</td></tr>
+        <tr><th>Max file size</th><td><strong>150 KB</strong> or smaller</td></tr>
+        <tr><th>File format</th><td><strong>JPEG (.jpg / .jpeg)</strong></td></tr>
+        <tr><th>Color mode</th><td><strong>24-bit RGB</strong> full color (not CMYK)</td></tr>
+      </table>
+    </div>
+
+    <div class="info-card" id="why-dpi">
+      <h2>Why ordinary exports fail the 150 DPI check</h2>
+      <p>In the HTML5 specification, <code>HTMLCanvasElement.toDataURL("image/jpeg")</code> always writes a default 96 DPI density (`0x0060`) into bytes 13&ndash;17 of the JPEG <code>APP0 JFIF</code> header. Many desktop screenshot and design tools similarly default to 72 DPI.</p>
+      <p>This utility locates (or injects) the 18-byte JFIF <code>APP0</code> marker inside a local <code>Uint8Array</code>, sets density units to dots-per-inch (`0x01`) with X/Y density <code>150 &times; 150</code> (`0x0096`), and reads the resulting bytes back to verify exact header compliance before saving.</p>
+      <p class="callout-note"><strong>Still need a residency headshot in a suit or white coat?</strong> Generate 20 studio-lit ERAS portraits from one phone selfie (with 4 free samples first) at <a href="https://lapelly.com/headshot-set/eras/" rel="noopener" target="_blank">Lapelly ERAS &amp; Residency Headshots</a>, or test circular crops for fellowship networking with the <a href="https://lapelly.com/linkedin-headshots/" rel="noopener" target="_blank">LinkedIn Circular Crop Previewer</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>MIT Licensed Open-Source Utility by <a href="https://lapelly.com/" rel="noopener" target="_blank">Lapelly</a> &middot; Zero cookies, zero analytics, zero uploads.</span>
+    <span>Related: <a href="https://lapelly.com/headshot-set/eras/" rel="noopener" target="_blank">ERAS Headshots</a> &middot; <a href="https://lapelly.com/headshot-set/doctor/" rel="noopener" target="_blank">Physician Headshots</a> &middot; <a href="https://lapelly.com/linkedin-headshots/" rel="noopener" target="_blank">LinkedIn Crop Tester</a></span>
+  </div>
+</footer>
+
+<script src="./formatter.js"></script>
+</body>
+</html>
